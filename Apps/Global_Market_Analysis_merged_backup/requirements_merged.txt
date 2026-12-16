@@ -1,0 +1,8 @@
+gradio
+plotly
+pandas
+numpy
+yfinance
+fredapi
+pydantic
+pyarrow
