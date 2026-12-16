@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import shutil
 import sys
@@ -17,10 +18,8 @@ from yc_quant.paths import Workspace, resolve_workspace
 def configure_stdout() -> None:
     """Make Windows consoles safe for emoji output from upstream packages."""
     for stream in (sys.stdout, sys.stderr):
-        try:
+        with contextlib.suppress(Exception):
             stream.reconfigure(encoding="utf-8", errors="replace")
-        except Exception:
-            pass
 
 
 def configure_yfinance_cache(workspace: Workspace) -> None:

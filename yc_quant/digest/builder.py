@@ -23,7 +23,8 @@ THEMES = [
     ("oil & gas", r"\boil\b|petroleum|drilling|refin|crude|opec|shale|offshore"),
     (
         "alt-energy",
-        r"geothermal|renewable|solar|\bwind\b|fuel cell|alternative energy|clean energy|\bbloom\b|\bfervo\b",
+            r"geothermal|renewable|solar|\bwind\b|fuel cell|alternative energy"
+            r"|clean energy|\bbloom\b|\bfervo\b",
     ),
     ("semis/chips", r"semiconductor|chip|silicon|memory|ssd|flash"),
     ("AI/datacenter", r"artificial intelligence|\bAI\b|data ?center|nvidia|supermicro"),

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from html import unescape
 
@@ -28,7 +28,7 @@ def parse_date(raw: str) -> datetime | None:
     """Parse common RSS and Atom date formats."""
     try:
         parsed = parsedate_to_datetime(raw)
-        return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+        return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
     except (TypeError, ValueError, OverflowError):
         pass
     for date_format in (
@@ -37,7 +37,7 @@ def parse_date(raw: str) -> datetime | None:
         "%Y-%m-%d %H:%M:%S",
     ):
         try:
-            return datetime.strptime(raw.strip(), date_format).replace(tzinfo=timezone.utc)
+            return datetime.strptime(raw.strip(), date_format).replace(tzinfo=UTC)
         except (AttributeError, ValueError):
             continue
     return None
@@ -84,7 +84,7 @@ def parse_items(data: bytes | str) -> list[dict[str, object]]:
             }
         )
     items.sort(
-        key=lambda item: item["dt"] or datetime.min.replace(tzinfo=timezone.utc),
+        key=lambda item: item["dt"] or datetime.min.replace(tzinfo=UTC),
         reverse=True,
     )
     return items

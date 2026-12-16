@@ -38,7 +38,7 @@ dev = [
 yc-quant = "yc_quant.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["yc_quant"]
+packages = ["yc_quant", "yc_quant.pipeline"]
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -63,6 +63,8 @@ skip_covered = true
 [tool.ruff]
 target-version = "py311"
 line-length = 100
+# apps/ are standalone Gradio deployables with their own requirements.txt
+exclude = ["apps"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

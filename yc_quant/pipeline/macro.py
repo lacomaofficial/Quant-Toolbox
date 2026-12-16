@@ -12,7 +12,14 @@ from pathlib import Path
 
 from yc_quant.paths import Workspace, resolve_workspace
 
-from .common import add_sector_columns, configure_stdout, require_yft_max, save_csv, save_text, timestamp
+from .common import (
+    add_sector_columns,
+    configure_stdout,
+    require_yft_max,
+    save_csv,
+    save_text,
+    timestamp,
+)
 
 GAINERS_CONFIG = {"primary": "DAY_GAINERS", "fallback": "day_gainers"}
 LOSERS_CONFIG = {"primary": "DAY_LOSERS", "fallback": "day_losers"}
@@ -27,7 +34,7 @@ def create_full_briefing(
 ) -> str:
     """Generate the macro report and save the movers."""
     print("GENERATING FULL MARKET BRIEFING...")
-    yft_max = require_yft_max("Step 01 (macro briefing)")
+    require_yft_max("Step 01 (macro briefing)")
     from yft_max import generate_horizon_report
     from yft_max.yft_screener import YahooFinanceAPI
 
@@ -41,7 +48,12 @@ def create_full_briefing(
     if df_losers is not None:
         df_losers = add_sector_columns(df_losers, "Symbol")
 
-    full_report = ["# 🌍 MACRO REGIME & CHAOS SIGNALS", macro_report, "\n---\n", "# TOP DAY GAINERS (MICRO ALPHA)"]
+    full_report = [
+        "# 🌍 MACRO REGIME & CHAOS SIGNALS",
+        macro_report,
+        "\n---\n",
+        "# TOP DAY GAINERS (MICRO ALPHA)",
+    ]
 
     if df_gainers is not None and not df_gainers.empty:
         available_cols = [c for c in GAINER_COLS if c in df_gainers.columns]

@@ -10,7 +10,7 @@ import json
 import sys
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from yc_quant.paths import resolve_workspace
@@ -67,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
     workspace = resolve_workspace(args.data_dir)
     out_dir = (args.out or workspace.latest_dir) / "screeners"
     out_dir.mkdir(parents=True, exist_ok=True)
-    updated = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    updated = datetime.now(UTC).isoformat(timespec="seconds")
     failures = []
 
     for key, ids in FEEDS.items():

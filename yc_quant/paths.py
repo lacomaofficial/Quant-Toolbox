@@ -65,7 +65,7 @@ class Workspace:
         """Workspace-local cache (yfinance sqlite, etc.)."""
         return self.data_dir / ".cache"
 
-    def ensure(self) -> "Workspace":
+    def ensure(self) -> Workspace:
         """Create the directories the pipeline writes to."""
         self.latest_dir.mkdir(parents=True, exist_ok=True)
         self.fundamentals_dir.mkdir(parents=True, exist_ok=True)

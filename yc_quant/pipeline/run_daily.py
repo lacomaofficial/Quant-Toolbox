@@ -70,7 +70,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"\n>>> SKIP {name}")
             continue
         if not args.quiet:
-            print(f"\n{'=' * 70}\n>>> RUN {name}{' ' + ' '.join(extra) if extra else ''}\n{'=' * 70}")
+            extra_args = " " + " ".join(extra) if extra else ""
+            print(f"\n{'=' * 70}\n>>> RUN {name}{extra_args}\n{'=' * 70}")
         command = [sys.executable, "-m", _module_for(name)]
         if args.data_dir:
             command += ["--data-dir", str(args.data_dir)]

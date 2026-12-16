@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import logging
+import sys
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -16,7 +17,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from yc_quant.config import SUBSECTORS, ticker_maps
+from yc_quant.config import SUBSECTORS
 from yc_quant.fundamentals import (
     build_subsector_rollup,
     calculate_scores,
@@ -137,7 +138,10 @@ def fetch_all(tickers: list[str]) -> list[dict[str, Any]]:
     """Fetch several tickers concurrently."""
     results: list[dict[str, Any] | None] = [None] * len(tickers)
     with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as executor:
-        futures = {executor.submit(get_financial_data, ticker): index for index, ticker in enumerate(tickers)}
+        futures = {
+            executor.submit(get_financial_data, ticker): index
+            for index, ticker in enumerate(tickers)
+        }
         for future in concurrent.futures.as_completed(futures):
             results[futures[future]] = future.result()
     return [result for result in results if result is not None]
@@ -161,7 +165,12 @@ def symbols_from_csv(path: Path, limit: int | None = None) -> list[str]:
 def daily_tickers(workspace: Workspace) -> list[str]:
     """Today's hot set: top movers plus fresh 52-week names."""
     out: list[str] = []
-    for name, count in (("top_gainers.csv", 30), ("top_losers.csv", 15), ("new_tickers_52w.csv", 25)):
+    mover_files = (
+        ("top_gainers.csv", 30),
+        ("top_losers.csv", 15),
+        ("new_tickers_52w.csv", 25),
+    )
+    for name, count in mover_files:
         out += symbols_from_csv(workspace.latest_dir / name, limit=count)
     return out
 
@@ -307,7 +316,11 @@ def main(argv: list[str] | None = None) -> int:
     complete = frame[present].notna().all(axis=1)
     dropped = frame.loc[~complete, "Ticker"].tolist()
     if dropped:
-        logger.info("dropping %d tickers with missing metrics: %s", len(dropped), ", ".join(dropped[:10]))
+        logger.info(
+            "dropping %d tickers with missing metrics: %s",
+            len(dropped),
+            ", ".join(dropped[:10]),
+        )
         frame = frame.loc[complete].reset_index(drop=True)
     if frame.empty:
         logger.error("no tickers left after filtering incomplete data")

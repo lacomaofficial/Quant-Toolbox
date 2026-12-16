@@ -2,6 +2,7 @@
 
 from .panel import (
     LiquidityPanel,
+    aligned_ratio,
     build_liquidity_panel,
     drawdown_pct,
     regime_label,
@@ -11,6 +12,7 @@ from .panel import (
 
 __all__ = [
     "LiquidityPanel",
+    "aligned_ratio",
     "build_liquidity_panel",
     "drawdown_pct",
     "regime_label",

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from yc_quant.news import parse_items
@@ -58,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     workspace = resolve_workspace(args.data_dir)
     out_dir = args.out or workspace.latest_dir
 
-    generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    generated = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
     lines = ["# Market News", "", f"*Pulled {generated} — RSS feeds, no keys required.*", ""]
     total = 0
 
