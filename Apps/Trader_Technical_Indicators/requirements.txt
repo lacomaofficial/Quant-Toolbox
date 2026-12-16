@@ -1,9 +1,0 @@
-gradio
-pandas
-yfinance
-plotly
-matplotlib
-numpy
-torch
-# Install TimesFM from GitHub master branch
-git+https://github.com/google-research/timesfm.git@master
