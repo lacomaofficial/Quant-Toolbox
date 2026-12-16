@@ -185,7 +185,7 @@ def movers_block(
         )
 
     groups: dict[str, list[str]] = {}
-    for subsector, group in data.groupby("Subsector", sort=False):
+    for subsector, group in data.groupby("Subsector"):
         members = [
             f"{row[symbol_column]} {row['_pct']:+.1f}%"
             for _, row in group.iterrows()
@@ -518,4 +518,3 @@ def build_digest(
         output.append("_(none)_")
     output.append("")
     return "\n".join(output)
-
