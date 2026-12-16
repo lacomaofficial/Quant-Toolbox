@@ -8,15 +8,16 @@ For related models and spaces, see [Hugging Face](https://huggingface.co/JayLaco
 
 ## Structure
 
+Global_Market_Analysis
+
+Trader_Technical_Indicators
+
 ```
 Quant-Toolbox/
 ├── apps/
-│   ├── fundamental.py         # Financial statement analysis
-│   ├── sentiment.py           # News-based market sentiment
-│   ├── technical.py           # Technical indicators and chart patterns
-│   └── macro/
-│       ├── economic_cycle.py  # Ray Dalio economic cycle framework
-│       └── global_market.py   # US vs global market analysis
+│   ├── Fundamental_Financial_Analysis
+│   ├── Global_Market_Analysis
+│   ├── Trader_Technical_Indicators
 └── utils/
     ├── stock_screen.py        # Yahoo Finance API wrapper and data extraction
     └── technical_scan.py      # Indicator functions (RSI, Stochastic, CCI, Bollinger)
