@@ -146,6 +146,7 @@ def compute_heat(period: str = PERIOD) -> tuple[pd.DataFrame, pd.DataFrame]:
                  "best_1m", "best_1m_ret", "worst_1m", "worst_1m_ret"]]
     heat.attrs["fetched"] = fetched
     heat.attrs["total"] = len(all_tickers)
+    heat.attrs["all_tickers"] = all_tickers
     heat.attrs["rets"] = rets
     return heat, closes
 
@@ -159,6 +160,7 @@ def main() -> int:
     heat, closes = compute_heat(period=args.period)
     rets = heat.attrs["rets"]
     fetched, total = heat.attrs["fetched"], heat.attrs["total"]
+    all_tickers = heat.attrs["all_tickers"]
 
     save_csv(heat, "subsector_heat", out_dir=args.out)
 
