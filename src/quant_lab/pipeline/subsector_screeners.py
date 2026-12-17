@@ -8,6 +8,8 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+from quant_lab.common import LATEST_DIR
+
 FEEDS = {
     "gainers": ["DAY_GAINERS", "day_gainers"],
     "losers": ["DAY_LOSERS", "day_losers"],
@@ -15,7 +17,7 @@ FEEDS = {
 }
 
 COUNT = 50
-OUT_DIR = Path(__file__).resolve().parent.parent / "outputs" / "latest" / "screeners"
+OUT_DIR = LATEST_DIR / "screeners"
 YAHOO_HOSTS = ("query1.finance.yahoo.com", "query2.finance.yahoo.com")
 
 HEADERS = {

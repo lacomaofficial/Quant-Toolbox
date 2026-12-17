@@ -10,10 +10,8 @@ from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import LATEST_DIR, add_sector_columns, save_csv  # noqa: E402
-
-from yft_max import TickerScreener  # noqa: E402
+from quant_lab.common import LATEST_DIR, add_sector_columns, save_csv
+from quant_lab.yft_max import TickerScreener
 
 NUMERIC_COLS = ["Price", "Change", "52W High", "52W Low", "Market Cap", "Volume", "Avg Vol (3M)"]
 PCT_COLS = ["Change %", "52W Change %"]

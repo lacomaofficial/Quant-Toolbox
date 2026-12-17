@@ -20,8 +20,7 @@ from email.utils import parsedate_to_datetime
 from html import unescape
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import LATEST_DIR, save_text  # noqa: E402
+from quant_lab.common import LATEST_DIR, save_text
 
 FEEDS = {
     "CNBC — Top News": "https://www.cnbc.com/id/100003114/device/rss/rss.html",

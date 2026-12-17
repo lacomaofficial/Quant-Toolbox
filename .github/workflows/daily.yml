@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       skip:
-        description: "Space-separated step names to skip (e.g. '05_top_trends.py 09_subsector_heat.py')"
+        description: "Space-separated step names to skip (e.g. 'top_trends news')"
         required: false
         default: ""
 
@@ -35,27 +35,24 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install dependencies
+      - name: Install quant-lab
+        working-directory: src
         run: |
           python -m pip install --upgrade pip
-          pip install pandas numpy yfinance requests tqdm tabulate
-
-      - name: Overlay pipeline code into workspace
-        run: |
-          mkdir -p work/Data
-          cp -r src/quant-lab work/quant-lab
+          pip install .
 
       - name: Run daily pipeline
         id: pipeline
-        working-directory: work/quant-lab
+        working-directory: work
         continue-on-error: true
         env:
+          QUANT_DATA_DIR: ${{ github.workspace }}/work/Data
           SKIP: ${{ inputs.skip }}
         run: |
           if [ -n "$SKIP" ]; then
-            python run_daily.py --skip $SKIP
+            quant-lab run-daily --skip $SKIP
           else
-            python run_daily.py
+            quant-lab run-daily
           fi
 
       - name: Commit and push data outputs

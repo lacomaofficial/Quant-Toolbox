@@ -23,8 +23,7 @@ from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import LATEST_DIR, save_text, timestamp  # noqa: E402
+from quant_lab.common import LATEST_DIR, save_text, timestamp
 
 import yfinance as yf  # noqa: E402
 

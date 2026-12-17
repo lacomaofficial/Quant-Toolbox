@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "quant-lab"
+version = "0.1.0"
+description = "Daily quant data pipeline: market/macro data, fundamentals scoring, sector heat, liquidity panel, digest — writes to a local Data/ directory"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "numpy",
+    "pandas",
+    "yfinance",
+    "requests",
+    "tqdm",
+    "tabulate",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+quant-lab = "quant_lab.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/quant_lab"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/quant_lab", "README.md"]
+
+[tool.ruff]
+line-length = 120
+exclude = ["apps"]

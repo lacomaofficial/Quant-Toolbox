@@ -44,8 +44,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import CONFIG_DIR, DATA_DIR, LATEST_DIR, add_sector_columns, save_csv, save_text, sector_maps  # noqa: E402
+from quant_lab.common import DATA_DIR, LATEST_DIR, add_sector_columns, save_csv, save_text, sector_maps
+from quant_lab.config import tickers as tickers_mod
 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
@@ -270,9 +270,6 @@ def daily_tickers() -> List[str]:
 
 def group_tickers(kind: str, name: str) -> List[str]:
     """Resolve a subsector or sector name to its config/tickers.py members."""
-    sys.path.insert(0, str(CONFIG_DIR))
-    import tickers as tickers_mod  # noqa: E402
-
     if kind == "subsector":
         members = getattr(tickers_mod, name, None)
         if members is None:
@@ -390,9 +387,6 @@ def candidate_tickers() -> List[str]:
 
 
 def universe_tickers() -> List[str]:
-    sys.path.insert(0, str(CONFIG_DIR))
-    import tickers as tickers_mod  # noqa: E402
-
     seen, out = set(), []
     for value in vars(tickers_mod).values():
         if isinstance(value, list):

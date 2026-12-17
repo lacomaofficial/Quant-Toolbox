@@ -1,8 +1,9 @@
-"""Shared helpers for the Data/pipeline scripts.
+"""Shared helpers for the quant_lab pipeline steps.
 
-All scripts write fresh outputs to Data/outputs/latest/ so the quant agent
-always reads one stable location. run_daily.py archives latest/ into
-dated folders after a full run.
+All steps write fresh outputs to <DATA_DIR>/outputs/latest/ so the quant
+agent always reads one stable location. run_daily archives latest/ into
+dated folders after a full run. Data is local-only — never shipped in the
+package.
 """
 
 import json
@@ -23,38 +24,40 @@ for _stream in (sys.stdout, sys.stderr):
 import os
 
 _HERE = Path(__file__).resolve().parent
-_ROOT = _HERE.parent
 
 
 def _find_data_dir() -> Path:
-    """Locate the Data directory for this run.
+    """Locate the local Data directory for this run.
 
-    Order: QUANT_DATA_DIR env var -> <root>/Data if it exists -> <root>.
-    Works from quant-lab/ at a repo/workspace root, and from the legacy
-    Data/pipeline/ layout.
+    Order:
+      1. QUANT_DATA_DIR env var (explicit override — always wins)
+      2. ./Data under the current working directory (workspace/repo root)
+      3. ./ itself if it already looks like a Data root (has outputs/)
+      4. ./Data next to the package source (source checkout / editable
+         install, e.g. the Quant-Toolbox clone with its Data junction)
+      5. ./Data under cwd as the default — created on first write
     """
     env = os.environ.get("QUANT_DATA_DIR")
     if env:
         return Path(env).expanduser().resolve()
-    candidate = _ROOT / "Data"
-    if candidate.is_dir():
-        return candidate.resolve()
-    return _ROOT
+
+    cwd = Path.cwd().resolve()
+    if (cwd / "Data").is_dir():
+        return cwd / "Data"
+    if (cwd / "outputs").is_dir():
+        return cwd
+
+    for parent in _HERE.parents:
+        if (parent / "Data").is_dir():
+            return parent / "Data"
+
+    return cwd / "Data"
 
 
 DATA_DIR = _find_data_dir()
 
-
-def _find_config_dir() -> Path:
-    """Locate config/tickers.py next to the scripts (any layout)."""
-    for candidate in (_HERE / "config", _HERE.parent / "config",
-                      _HERE.parent.parent / "config"):
-        if (candidate / "tickers.py").exists():
-            return candidate
-    return _HERE / "config"
-
-
-CONFIG_DIR = _find_config_dir()
+# The ticker universe ships inside the package.
+CONFIG_DIR = _HERE / "config"
 LATEST_DIR = DATA_DIR / "outputs" / "latest"
 ARCHIVE_ROOT = DATA_DIR / "outputs"
 HISTORY_FILE = ARCHIVE_ROOT / "history.jsonl"
@@ -102,11 +105,7 @@ def sector_maps() -> tuple[dict, dict]:
     """Lazy-built ticker -> (subsector, sector) maps from config/tickers.py."""
     global _SECTOR_MAP
     if _SECTOR_MAP is None:
-        import sys
-        cfg = CONFIG_DIR
-        if str(cfg) not in sys.path:
-            sys.path.insert(0, str(cfg))
-        import tickers as T
+        from quant_lab.config import tickers as T
         sub_of, sec_of = {}, {}
         for sector, subs in T.SECTOR_MAPPING.items():
             for sub in subs:

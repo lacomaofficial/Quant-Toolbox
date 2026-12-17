@@ -21,11 +21,8 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import CONFIG_DIR, LATEST_DIR, save_csv, save_text  # noqa: E402
-
-sys.path.insert(0, str(CONFIG_DIR))
-import tickers as T  # noqa: E402
+from quant_lab.common import LATEST_DIR, save_csv, save_text
+from quant_lab.config import tickers as T
 
 PERIOD = "6mo"
 # Trading-day lookbacks for return windows

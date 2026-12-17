@@ -1,14 +1,17 @@
+# Local data — never commit market data
+Data/
+outputs/
+*.db
+
+# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
 .ruff_cache/
+.venv/
+venv/
 
-# Pipeline code stays tracked; generated market data does not.
-Data/outputs/
-Data/fundamentals/
-Data/reports/
-Data/.cache/
-Data/agent/
-*.db
-*.sqlite*
+# OS / editor
+Thumbs.db
+.DS_Store

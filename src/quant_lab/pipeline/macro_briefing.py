@@ -10,11 +10,9 @@ import argparse
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import LATEST_DIR, add_sector_columns, save_csv, save_text, timestamp  # noqa: E402
-
-from yft_max import generate_horizon_report  # noqa: E402
-from yft_max.yft_screener import YahooFinanceAPI  # noqa: E402
+from quant_lab.common import LATEST_DIR, add_sector_columns, save_csv, save_text, timestamp
+from quant_lab.yft_max import generate_horizon_report
+from quant_lab.yft_max.yft_screener import YahooFinanceAPI
 
 GAINERS_CONFIG = {"primary": "DAY_GAINERS", "fallback": "day_gainers"}
 LOSERS_CONFIG = {"primary": "DAY_LOSERS", "fallback": "day_losers"}

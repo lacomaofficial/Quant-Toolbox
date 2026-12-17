@@ -13,8 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import LATEST_DIR, sector_maps, save_text  # noqa: E402
+from quant_lab.common import LATEST_DIR, sector_maps, save_text
 
 # Valence for the plain-language chaos ratio names (must match yft_macro.py).
 # up_text = what it means when the ratio RISES; dn_text = when it FALLS.

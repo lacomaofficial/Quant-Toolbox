@@ -8,10 +8,8 @@ import argparse
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import LATEST_DIR  # noqa: E402
-
-from yft_max import run_extraction  # noqa: E402
+from quant_lab.common import LATEST_DIR
+from quant_lab.yft_max import run_extraction
 
 
 def main() -> int:
