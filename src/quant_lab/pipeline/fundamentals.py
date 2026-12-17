@@ -443,6 +443,48 @@ def build_report(scored: pd.DataFrame, top_n: int, weights: tuple) -> str:
     )
 
 
+SCORE_COLS = [
+    "Revenue_Growth", "ROE", "ROA",
+    "PE_Ratio", "Price_to_Book", "Dividend_Yield",
+    "Debt_to_Equity", "Profit_Margin", "Market_Cap",
+]
+
+
+def score_tickers(tickers: List[str], growth_w: float = 0.4,
+                  value_w: float = 0.4, risk_w: float = 0.2) -> pd.DataFrame:
+    """Fetch, sanitize and score a ticker list. Returns the scored
+    DataFrame (sorted by Total_Score desc); empty on failure."""
+    tickers = list(dict.fromkeys(tickers))
+    if not tickers:
+        return pd.DataFrame()
+    logger.info("scoring %d tickers", len(tickers))
+    rows = fetch_all(tickers)
+    logger.info("fetched fundamentals for %d/%d tickers", len(rows), len(tickers))
+    if not rows:
+        logger.error("no data returned — Yahoo may be rate-limiting; retry later")
+        return pd.DataFrame()
+
+    df = pd.DataFrame(rows)
+    df = sanitize_financial_data(df)
+
+    present = [c for c in SCORE_COLS if c in df.columns]
+    complete = df[present].notna().all(axis=1)
+    dropped = df.loc[~complete, "Ticker"].tolist()
+    if dropped:
+        logger.info("dropping %d tickers with missing metrics: %s", len(dropped), ", ".join(dropped[:10]))
+        df = df.loc[complete].reset_index(drop=True)
+    if df.empty:
+        logger.error("no tickers left after filtering incomplete data")
+        return df
+
+    df = calculate_scores(df, growth_w, value_w, risk_w)
+    df = df.dropna(subset=["Total_Score"]).sort_values("Total_Score", ascending=False).reset_index(drop=True)
+    df = add_sector_columns(df, "Ticker")
+    if df.empty:
+        logger.error("no tickers left after scoring")
+    return df
+
+
 # ---------------------------------------------------------------------------
 
 def main() -> int:
@@ -485,36 +527,8 @@ def main() -> int:
         logger.error("no tickers resolved — run the daily pipeline first or pass --tickers/--all")
         return 1
 
-    logger.info("scoring %d tickers from %s", len(tickers), source)
-    rows = fetch_all(tickers)
-    logger.info("fetched fundamentals for %d/%d tickers", len(rows), len(tickers))
-    if not rows:
-        logger.error("no data returned — Yahoo may be rate-limiting; retry later")
-        return 1
-
-    df = pd.DataFrame(rows)
-    df = sanitize_financial_data(df)
-
-    score_cols = [
-        "Revenue_Growth", "ROE", "ROA",
-        "PE_Ratio", "Price_to_Book", "Dividend_Yield",
-        "Debt_to_Equity", "Profit_Margin", "Market_Cap",
-    ]
-    present = [c for c in score_cols if c in df.columns]
-    complete = df[present].notna().all(axis=1)
-    dropped = df.loc[~complete, "Ticker"].tolist()
-    if dropped:
-        logger.info("dropping %d tickers with missing metrics: %s", len(dropped), ", ".join(dropped[:10]))
-        df = df.loc[complete].reset_index(drop=True)
+    df = score_tickers(tickers, args.growth, args.value, args.risk)
     if df.empty:
-        logger.error("no tickers left after filtering incomplete data")
-        return 1
-
-    df = calculate_scores(df, args.growth, args.value, args.risk)
-    df = df.dropna(subset=["Total_Score"]).sort_values("Total_Score", ascending=False).reset_index(drop=True)
-    df = add_sector_columns(df, "Ticker")
-    if df.empty:
-        logger.error("no tickers left after scoring")
         return 1
 
     n_store = upsert_store(df)

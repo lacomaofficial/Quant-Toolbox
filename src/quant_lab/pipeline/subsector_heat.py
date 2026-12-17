@@ -41,10 +41,10 @@ def collect_universe() -> dict[str, list[str]]:
     return groups
 
 
-def fetch_closes(tickers: list[str]) -> pd.DataFrame:
+def fetch_closes(tickers: list[str], period: str = PERIOD) -> pd.DataFrame:
     """Batched download -> DataFrame of closing prices (dates x tickers)."""
     data = yf.download(
-        tickers, period=PERIOD, interval="1d", auto_adjust=True,
+        tickers, period=period, interval="1d", auto_adjust=True,
         group_by="ticker", threads=True, progress=False,
     )
     if isinstance(data.columns, pd.MultiIndex):
@@ -112,17 +112,13 @@ def heat_table(df: pd.DataFrame, level: str) -> str:
     return "\n".join(lines)
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description="Subsector/sector performance heat")
-    ap.add_argument("--period", default=PERIOD)
-    ap.add_argument("--out", type=Path, default=LATEST_DIR)
-    args = ap.parse_args()
-
+def compute_heat(period: str = PERIOD) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Fetch prices and compute the heat table. Returns (heat_df, closes)."""
     groups = collect_universe()
     all_tickers = sorted({t for ts in groups.values() for t in ts})
     print(f"Universe: {len(groups)} subsectors, {len(all_tickers)} unique tickers")
 
-    closes = fetch_closes(all_tickers)
+    closes = fetch_closes(all_tickers, period=period)
     fetched = len(closes.columns)
     print(f"Downloaded {fetched}/{len(all_tickers)} tickers "
           f"({len(closes)} trading days)")
@@ -148,6 +144,21 @@ def main() -> int:
     heat = heat[["level", "name", "sector", "n_tickers", "ret_1w_med",
                  "ret_1m_med", "ret_3m_med", "pct_pos_1m",
                  "best_1m", "best_1m_ret", "worst_1m", "worst_1m_ret"]]
+    heat.attrs["fetched"] = fetched
+    heat.attrs["total"] = len(all_tickers)
+    heat.attrs["rets"] = rets
+    return heat, closes
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Subsector/sector performance heat")
+    ap.add_argument("--period", default=PERIOD)
+    ap.add_argument("--out", type=Path, default=LATEST_DIR)
+    args = ap.parse_args()
+
+    heat, closes = compute_heat(period=args.period)
+    rets = heat.attrs["rets"]
+    fetched, total = heat.attrs["fetched"], heat.attrs["total"]
 
     save_csv(heat, "subsector_heat", out_dir=args.out)
 

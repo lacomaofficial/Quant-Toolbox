@@ -101,11 +101,12 @@ def regime_label(signals: dict[str, float]) -> str:
     return "NEUTRAL / MIXED"
 
 
-def main() -> int:
+def build_liquidity_panel(base: Path = LATEST_DIR) -> tuple[str, dict] | None:
+    """Build the liquidity panel. Returns (markdown_text, info) or None."""
     px = fetch_history()
     if not px:
         print("liquidity: no price data fetched — skipping")
-        return 0
+        return None
 
     g = px.get("Gold"); s = px.get("Silver"); c = px.get("Copper")
     hyg = px.get("High-yield credit (HYG)"); lqd = px.get("IG credit (LQD)")
@@ -165,7 +166,7 @@ def main() -> int:
                      f"20d {ret(tnx, 20):+.0f}bp — rate direction |")
 
     # ── Defensive vs cyclical (from subsector_heat, no fetch) ──────
-    heat_path = LATEST_DIR / "subsector_heat.csv"
+    heat_path = base / "subsector_heat.csv"
     if heat_path.exists():
         heat = pd.read_csv(heat_path)
         sec = heat[heat["level"] == "sector"]
@@ -198,8 +199,17 @@ def main() -> int:
               "gold** (Ag/Au relative momentum positive). Gold up with",
               "silver lagging = no confirmed monetary bull.",
               ""]
-    save_text("\n".join(lines), "liquidity")
-    print(f"liquidity panel written — regime: {regime}")
+    info = {"regime": regime, "signals": signals}
+    return "\n".join(lines), info
+
+
+def main() -> int:
+    result = build_liquidity_panel()
+    if result is None:
+        return 0
+    text, info = result
+    save_text(text, "liquidity")
+    print(f"liquidity panel written — regime: {info['regime']}")
     return 0
 
 

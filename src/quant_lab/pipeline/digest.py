@@ -88,8 +88,8 @@ MARKET_BOOST = re.compile(
     r"\bai\b|shutdown|debt ceiling)\b", re.I)
 
 
-def read_csv(name):
-    p = LATEST_DIR / name
+def read_csv(name, base: Path = LATEST_DIR):
+    p = base / name
     if not p.exists():
         return pd.DataFrame()
     try:
@@ -313,13 +313,13 @@ def news_headlines(path, cap=15, max_age_days=4):
     return (boosted + rest)[:cap]
 
 
-def main() -> int:
-    LATEST_DIR.mkdir(parents=True, exist_ok=True)
+def build_digest_text(base: Path = LATEST_DIR) -> str:
+    """Build the digest markdown from a latest/ directory. Pure — no writes."""
     out = ["# Daily Digest",
            f"*Condensed state of latest/ — read this first; raw files for drill-down.*\n"]
 
     # ── 1. Regime ──────────────────────────────────────────────────────
-    macro = parse_macro(LATEST_DIR / "macro_briefing.md")
+    macro = parse_macro(base / "macro_briefing.md")
     out.append("## 1. Regime (macro vitals)\n")
     reg = macro["regime"]
     if reg:
@@ -361,7 +361,7 @@ def main() -> int:
             out.append(f"- {c['name']}: w/w {c['w']:+.1f}%, m/m {c['m']:+.1f}%{q} → {meaning}")
 
     # Liquidity-cycle panel (Howell framework) — regime + key reads
-    liq_path = LATEST_DIR / "liquidity.md"
+    liq_path = base / "liquidity.md"
     if liq_path.exists():
         liq = liq_path.read_text(encoding="utf-8", errors="replace")
         m = re.search(r"\*\*([^*]+)\*\* — composite", liq)
@@ -379,7 +379,7 @@ def main() -> int:
     out.append("")
 
     # ── 2. Rotation map ────────────────────────────────────────────────
-    heat = read_csv("subsector_heat.csv")
+    heat = read_csv("subsector_heat.csv", base)
     out.append("## 2. Rotation map (subsector heat)\n")
     if not heat.empty:
         sec = heat[heat["level"] == "sector"].sort_values("ret_1m_med", ascending=False)
@@ -405,8 +405,8 @@ def main() -> int:
     out.append("")
 
     # ── 3. Movers ──────────────────────────────────────────────────────
-    gainers = read_csv("top_gainers.csv")
-    losers = read_csv("top_losers.csv")
+    gainers = read_csv("top_gainers.csv", base)
+    losers = read_csv("top_losers.csv", base)
     out.append("## 3. Today's movers (grouped by subsector)\n")
     out.append("_(theme tags are keyword heuristics — spot-check before citing)_\n")
     out.append("**Top gainers:**")
@@ -417,12 +417,12 @@ def main() -> int:
 
     # ── 4. News ────────────────────────────────────────────────────────
     out.append("## 4. News — top headlines\n")
-    out += news_headlines(LATEST_DIR / "news.md") or ["_(no news.md)_"]
+    out += news_headlines(base / "news.md") or ["_(no news.md)_"]
     out.append("")
 
     # ── 5. Fundamentals flags ───────────────────────────────────────────
-    sfund = read_csv("subsector_fundamentals.csv")
-    fund = read_csv("fundamentals.csv")
+    sfund = read_csv("subsector_fundamentals.csv", base)
+    fund = read_csv("fundamentals.csv", base)
     out.append("## 5. Fundamentals flags\n")
     if not sfund.empty and not heat.empty:
         m = sfund[sfund["level"] == "subsector"].merge(
@@ -470,8 +470,9 @@ def main() -> int:
         sets["gainers"] = set(gainers.get("Symbol", pd.Series(dtype=str)).astype(str).str.upper())
     if not losers.empty:
         sets["losers"] = set(losers.get("Symbol", pd.Series(dtype=str)).astype(str).str.upper())
-    if not read_csv("new_tickers_52w.csv").empty:
-        sets["52w"] = set(read_csv("new_tickers_52w.csv")["Symbol"].astype(str).str.upper())
+    nt52 = read_csv("new_tickers_52w.csv", base)
+    if not nt52.empty:
+        sets["52w"] = set(nt52["Symbol"].astype(str).str.upper())
     # Fundamentals membership = score EXTREMES only (top/bottom 10) —
     # the full scored set is derived from today's movers, so flagging
     # every scored name would just restate "gainer + 52w".
@@ -496,7 +497,12 @@ def main() -> int:
         out.append("_(none)_")
     out.append("")
 
-    text = "\n".join(out)
+    return "\n".join(out)
+
+
+def main() -> int:
+    LATEST_DIR.mkdir(parents=True, exist_ok=True)
+    text = build_digest_text()
     path = save_text(text, "digest")
     print(f"Digest written: {path} ({len(text)} chars)")
     return 0
