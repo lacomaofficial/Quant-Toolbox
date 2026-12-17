@@ -28,26 +28,21 @@ def latest_dir(data_dir: str | Path | None = None) -> Path:
 
 def run_daily(data_dir: str | Path | None = None, skip: list[str] | None = None,
               no_archive: bool = False) -> int:
-    """Run the full pipeline in-process. Returns the process exit code."""
-    import runpy
+    """Run the full pipeline as a subprocess so QUANT_DATA_DIR resolves
+    fresh in every step. Returns the process exit code."""
+    import os
+    import subprocess
     import sys
 
-    from quant_lab.pipeline import run_daily as rd
-
-    argv = []
+    argv = [sys.executable, "-m", "quant_lab.pipeline.run_daily"]
     if skip:
         argv += ["--skip", *skip]
     if no_archive:
         argv.append("--no-archive")
-    old_argv = sys.argv
-    sys.argv = ["quant_lab.pipeline.run_daily", *argv]
-    try:
-        runpy.run_module("quant_lab.pipeline.run_daily", run_name="__main__")
-        return 0
-    except SystemExit as e:
-        return int(e.code or 0)
-    finally:
-        sys.argv = old_argv
+    env = dict(os.environ)
+    if data_dir:
+        env["QUANT_DATA_DIR"] = str(Path(data_dir).expanduser().resolve())
+    return subprocess.call(argv, env=env)
 
 
 def read_digest(data_dir: str | Path | None = None) -> str:

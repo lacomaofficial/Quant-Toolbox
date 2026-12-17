@@ -158,6 +158,7 @@ def build_manifest(files: list[Path]) -> dict:
 
 
 def write_manifest(out_dir: Path = LATEST_DIR) -> Path:
+    out_dir.mkdir(parents=True, exist_ok=True)
     files = sorted(p for p in out_dir.rglob("*") if p.is_file() and p.name != "manifest.json")
     manifest = build_manifest(files)
     path = out_dir / "manifest.json"

@@ -1,19 +1,21 @@
 """quant-lab command line interface.
 
 Usage:
-    quant-lab run-daily [--skip STEP ...] [--no-archive]
-    quant-lab run-step STEP [step args...]
-    quant-lab clear-cache
-    quant-lab manifest
+    quant-lab [--data-dir DIR] run-daily [--skip STEP ...] [--no-archive]
+    quant-lab [--data-dir DIR] run-step STEP [step args...]
+    quant-lab [--data-dir DIR] status|manifest|clear-cache
+
+--data-dir can appear anywhere (even after the subcommand); it sets
+QUANT_DATA_DIR for the whole run. QUANT_DATA_DIR env var works too.
 """
 
 import argparse
+import os
 import runpy
 import sys
 from pathlib import Path
 
 from quant_lab import __version__
-from quant_lab.common import DATA_DIR, LATEST_DIR
 
 STEPS_DIR = Path(__file__).resolve().parent / "pipeline"
 STEP_MODULES = {
@@ -27,6 +29,25 @@ STEP_MODULES = {
     "digest": "digest",
     "liquidity": "liquidity",
 }
+
+
+def _extract_data_dir(argv: list[str]) -> list[str]:
+    """Pull --data-dir VALUE / --data-dir=VALUE out of argv (any position)
+    and export it as QUANT_DATA_DIR before quant_lab.common is imported."""
+    out = []
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--data-dir" and i + 1 < len(argv):
+            os.environ["QUANT_DATA_DIR"] = argv[i + 1]
+            i += 2
+        elif a.startswith("--data-dir="):
+            os.environ["QUANT_DATA_DIR"] = a.split("=", 1)[1]
+            i += 1
+        else:
+            out.append(a)
+            i += 1
+    return out
 
 
 def _run_module(module: str, argv: list[str]) -> int:
@@ -43,9 +64,16 @@ def _run_module(module: str, argv: list[str]) -> int:
 
 
 def main() -> int:
+    argv = _extract_data_dir(sys.argv[1:])
+
+    # common resolves DATA_DIR at import — safe now that env is set.
+    from quant_lab.common import ARCHIVE_ROOT, DATA_DIR, LATEST_DIR
+
     parser = argparse.ArgumentParser(
         prog="quant-lab",
         description="Daily quant data pipeline (writes to local Data/)",
+        epilog="Data dir resolution: --data-dir > QUANT_DATA_DIR > ./Data > "
+               "checkout Data. --data-dir works in any position.",
     )
     parser.add_argument("--version", action="version", version=__version__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -58,7 +86,7 @@ def main() -> int:
 
     p_step = sub.add_parser("run-step", help="run a single pipeline step")
     p_step.add_argument("step", choices=sorted(STEP_MODULES),
-                        help="step name (see run-daily --help order in pipeline/run_daily.py)")
+                        help="step name")
     p_step.add_argument("args", nargs=argparse.REMAINDER,
                         help="arguments forwarded to the step script")
 
@@ -66,13 +94,13 @@ def main() -> int:
     sub.add_parser("manifest", help="show resolved paths")
     sub.add_parser("status", help="show data dir + freshness of latest outputs")
 
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if args.command == "run-daily":
-        argv = ["--skip", *args.skip] if args.skip else []
+        step_argv = ["--skip", *args.skip] if args.skip else []
         if args.no_archive:
-            argv.append("--no-archive")
-        return _run_module("run_daily", argv)
+            step_argv.append("--no-archive")
+        return _run_module("run_daily", step_argv)
 
     if args.command == "run-step":
         module = STEP_MODULES[args.step]
@@ -101,7 +129,6 @@ def main() -> int:
         return 0
 
     if args.command == "manifest":
-        from quant_lab.common import ARCHIVE_ROOT
         print(f"version:    {__version__}")
         print(f"DATA_DIR:   {DATA_DIR}")
         print(f"latest/:    {LATEST_DIR}")
