@@ -20,7 +20,41 @@ for _stream in (sys.stdout, sys.stderr):
     except Exception:
         pass
 
-DATA_DIR = Path(__file__).resolve().parent.parent
+import os
+
+_HERE = Path(__file__).resolve().parent
+_ROOT = _HERE.parent
+
+
+def _find_data_dir() -> Path:
+    """Locate the Data directory for this run.
+
+    Order: QUANT_DATA_DIR env var -> <root>/Data if it exists -> <root>.
+    Works from quant-lab/ at a repo/workspace root, and from the legacy
+    Data/pipeline/ layout.
+    """
+    env = os.environ.get("QUANT_DATA_DIR")
+    if env:
+        return Path(env).expanduser().resolve()
+    candidate = _ROOT / "Data"
+    if candidate.is_dir():
+        return candidate.resolve()
+    return _ROOT
+
+
+DATA_DIR = _find_data_dir()
+
+
+def _find_config_dir() -> Path:
+    """Locate config/tickers.py next to the scripts (any layout)."""
+    for candidate in (_HERE / "config", _HERE.parent / "config",
+                      _HERE.parent.parent / "config"):
+        if (candidate / "tickers.py").exists():
+            return candidate
+    return _HERE / "config"
+
+
+CONFIG_DIR = _find_config_dir()
 LATEST_DIR = DATA_DIR / "outputs" / "latest"
 ARCHIVE_ROOT = DATA_DIR / "outputs"
 HISTORY_FILE = ARCHIVE_ROOT / "history.jsonl"
@@ -69,7 +103,7 @@ def sector_maps() -> tuple[dict, dict]:
     global _SECTOR_MAP
     if _SECTOR_MAP is None:
         import sys
-        cfg = DATA_DIR / "config"
+        cfg = CONFIG_DIR
         if str(cfg) not in sys.path:
             sys.path.insert(0, str(cfg))
         import tickers as T

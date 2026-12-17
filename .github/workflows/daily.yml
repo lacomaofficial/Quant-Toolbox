@@ -43,12 +43,11 @@ jobs:
       - name: Overlay pipeline code into workspace
         run: |
           mkdir -p work/Data
-          cp -r src/Data/pipeline work/Data/pipeline
-          cp -r src/Data/config work/Data/config
+          cp -r src/quant-lab work/quant-lab
 
       - name: Run daily pipeline
         id: pipeline
-        working-directory: work/Data/pipeline
+        working-directory: work/quant-lab
         continue-on-error: true
         env:
           SKIP: ${{ inputs.skip }}

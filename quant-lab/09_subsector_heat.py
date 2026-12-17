@@ -22,9 +22,9 @@ import pandas as pd
 import yfinance as yf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "config"))
-from common import LATEST_DIR, save_csv, save_text  # noqa: E402
+from common import CONFIG_DIR, LATEST_DIR, save_csv, save_text  # noqa: E402
 
+sys.path.insert(0, str(CONFIG_DIR))
 import tickers as T  # noqa: E402
 
 PERIOD = "6mo"
