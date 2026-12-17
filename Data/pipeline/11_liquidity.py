@@ -80,14 +80,19 @@ def regime_label(signals: dict[str, float]) -> str:
     signals: positive = easing/risk-on reading, negative = tightening.
     """
     score = 0.0
+
+    def _ok(key):
+        v = signals.get(key)
+        return v is not None and v == v  # not None, not NaN
+
     # credit appetite: HYG/LQD 3M up = easing
-    if signals.get("hyg_lqd_3m", 0) == signals.get("hyg_lqd_3m", 0):
+    if _ok("hyg_lqd_3m"):
         score += 1 if signals["hyg_lqd_3m"] > 2 else (-1 if signals["hyg_lqd_3m"] < -2 else 0)
     # metals bid: gold 3M up = monetary ease (Howell: metals first)
-    if signals.get("gold_3m", 0) == signals.get("gold_3m", 0):
+    if _ok("gold_3m"):
         score += 1 if signals["gold_3m"] > 3 else (-1 if signals["gold_3m"] < -3 else 0)
     # defensives leading = late-cycle tightening (negative for risk)
-    if signals.get("def_cyc_1m", 0) == signals.get("def_cyc_1m", 0):
+    if _ok("def_cyc_1m"):
         score += -1 if signals["def_cyc_1m"] > 4 else (1 if signals["def_cyc_1m"] < -4 else 0)
     # VIX proxy via 10Y? skip — keep 3 signals
     if score >= 2:
