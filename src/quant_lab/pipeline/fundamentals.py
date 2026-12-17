@@ -450,6 +450,20 @@ SCORE_COLS = [
 ]
 
 
+def metrics_frame(tickers: List[str]) -> pd.DataFrame:
+    """Raw fundamentals metrics only — fetch + sanitize, NO scoring,
+    NO store writes. Columns: PE_Ratio, Debt_to_Equity, Revenue_Growth,
+    ROE, ROA, Gross_Margin, EBITDA, Market_Cap, Dividend_Yield,
+    Profit_Margin, EPS_Growth, Price_to_Book, Current_Price."""
+    tickers = list(dict.fromkeys(tickers))
+    if not tickers:
+        return pd.DataFrame()
+    rows = fetch_all(tickers)
+    if not rows:
+        return pd.DataFrame()
+    return sanitize_financial_data(pd.DataFrame(rows))
+
+
 def score_tickers(tickers: List[str], growth_w: float = 0.4,
                   value_w: float = 0.4, risk_w: float = 0.2) -> pd.DataFrame:
     """Fetch, sanitize and score a ticker list. Returns the scored

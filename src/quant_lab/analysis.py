@@ -62,6 +62,38 @@ def macro_briefing(gainers: int = 200, losers: int = 200) -> str:
     return create_full_briefing(gainer_count=gainers, loser_count=losers)
 
 
+def _resolve_tickers(tickers=None, daily=False, subsector=None,
+                     sector=None, all_universe=False) -> list:
+    """Same source priority as the CLI: explicit > daily > subsector >
+    sector > all > latest/ candidates."""
+    from quant_lab.pipeline import fundamentals as F
+    if tickers:
+        return [F.clean_symbol(t) for t in tickers if F.clean_symbol(t)]
+    if daily:
+        return F.daily_tickers()
+    if subsector:
+        return F.group_tickers("subsector", subsector)
+    if sector:
+        return F.group_tickers("sector", sector)
+    if all_universe:
+        return F.universe_tickers()
+    return F.candidate_tickers()
+
+
+def fundamentals_metrics(tickers: Optional[list] = None,
+                         daily: bool = False,
+                         subsector: Optional[str] = None,
+                         sector: Optional[str] = None,
+                         all_universe: bool = False) -> pd.DataFrame:
+    """REAL fundamentals — raw metrics per ticker (P/E, ROE, margins,
+    growth, debt, market cap...), no scores, no store writes.
+    This is the primary fundamentals view; use score_fundamentals()
+    only when you want the composite score as a comparison."""
+    from quant_lab.pipeline import fundamentals as F
+    syms = _resolve_tickers(tickers, daily, subsector, sector, all_universe)
+    return F.metrics_frame(syms)
+
+
 def score_fundamentals(tickers: Optional[list] = None,
                        daily: bool = False,
                        subsector: Optional[str] = None,
@@ -69,23 +101,10 @@ def score_fundamentals(tickers: Optional[list] = None,
                        all_universe: bool = False,
                        growth_w: float = 0.4, value_w: float = 0.4,
                        risk_w: float = 0.2) -> pd.DataFrame:
-    """Score fundamentals for a ticker set. Mirrors the CLI sources:
-    explicit list > --daily movers > --subsector > --sector > --all >
-    latest/ candidates. Returns scored DataFrame (empty on failure)."""
+    """Composite Growth/Value/Stability scores — SECONDARY view, use
+    fundamentals_metrics() for the real numbers. Same ticker sources."""
     from quant_lab.pipeline import fundamentals as F
-
-    if tickers:
-        syms = [F.clean_symbol(t) for t in tickers if F.clean_symbol(t)]
-    elif daily:
-        syms = F.daily_tickers()
-    elif subsector:
-        syms = F.group_tickers("subsector", subsector)
-    elif sector:
-        syms = F.group_tickers("sector", sector)
-    elif all_universe:
-        syms = F.universe_tickers()
-    else:
-        syms = F.candidate_tickers()
+    syms = _resolve_tickers(tickers, daily, subsector, sector, all_universe)
     return F.score_tickers(syms, growth_w, value_w, risk_w)
 
 

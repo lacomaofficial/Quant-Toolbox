@@ -21,8 +21,8 @@ _API_ATTRS = {"pull_data", "run_daily", "read_digest", "briefing",
               "data_dir", "latest_dir"}
 _ANALYSIS_ATTRS = {
     "read_latest", "digest_text", "digest_file", "macro_briefing",
-    "score_fundamentals", "subsector_heat", "liquidity_panel",
-    "fundamentals_store",
+    "fundamentals_metrics", "score_fundamentals", "subsector_heat",
+    "liquidity_panel", "fundamentals_store",
 }
 
 
