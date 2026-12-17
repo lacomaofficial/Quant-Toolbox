@@ -2,10 +2,9 @@
 
     import quant_lab as q
 
-    q.pull_data()                  # sync shared dataset from GitHub
     q.run_daily()                  # regenerate fresh data locally
     q.read_digest()                # condensed latest state as text
-    q.briefing()                   # pull_data + read_digest in one call
+    q.briefing()                   # condensed latest state as text
 
 All functions accept an optional ``data_dir`` so callers never depend on
 the working directory.
@@ -14,7 +13,6 @@ the working directory.
 from pathlib import Path
 
 from quant_lab.common import DATA_DIR, LATEST_DIR
-from quant_lab.data_remote import DEFAULT_REPO, BRANCH, download_data
 
 
 def data_dir() -> Path:
@@ -26,12 +24,6 @@ def latest_dir(data_dir: str | Path | None = None) -> Path:
     """Path to outputs/latest/ (optionally under an explicit data dir)."""
     root = Path(data_dir) if data_dir else DATA_DIR
     return root / "outputs" / "latest"
-
-
-def pull_data(dest: str | Path | None = None,
-              repo: str = DEFAULT_REPO, branch: str = BRANCH) -> Path:
-    """Download the shared dataset from GitHub into ``dest`` (merged)."""
-    return download_data(Path(dest) if dest else DATA_DIR, repo=repo, branch=branch)
 
 
 def run_daily(data_dir: str | Path | None = None, skip: list[str] | None = None,
@@ -64,8 +56,7 @@ def read_digest(data_dir: str | Path | None = None) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def briefing(data_dir: str | Path | None = None, pull: bool = True) -> str:
-    """One call: sync the shared dataset, then return the digest text."""
-    if pull:
-        pull_data(data_dir)
+def briefing(data_dir: str | Path | None = None, pull: bool = False) -> str:
+    """Return the digest text. ``pull`` is kept for backward compatibility
+    and is a no-op — data is generated locally via run_daily()."""
     return read_digest(data_dir)

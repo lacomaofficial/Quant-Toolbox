@@ -62,13 +62,6 @@ def main() -> int:
     p_step.add_argument("args", nargs=argparse.REMAINDER,
                         help="arguments forwarded to the step script")
 
-    p_pull = sub.add_parser("pull-data", help="download the shared dataset from GitHub (data branch)")
-    p_pull.add_argument("--dest", type=Path, default=None,
-                        help="target directory (default: resolved DATA_DIR)")
-    p_pull.add_argument("--repo", default=None,
-                        help="GitHub repo owner/name (default: lacomaofficial/Quant-Toolbox)")
-    p_pull.add_argument("--branch", default=None, help="branch to pull (default: data)")
-
     sub.add_parser("clear-cache", help="clear local caches (.cache, __pycache__)")
     sub.add_parser("manifest", help="show resolved paths")
     sub.add_parser("status", help="show data dir + freshness of latest outputs")
@@ -89,14 +82,6 @@ def main() -> int:
     if args.command == "clear-cache":
         return _run_module("clear_cache", [])
 
-    if args.command == "pull-data":
-        from quant_lab.data_remote import DEFAULT_REPO, BRANCH, download_data
-        dest = args.dest or DATA_DIR
-        download_data(dest, repo=args.repo or DEFAULT_REPO,
-                      branch=args.branch or BRANCH)
-        print(f"Data ready at: {dest}")
-        return 0
-
     if args.command == "status":
         import json
         from datetime import datetime
@@ -112,7 +97,7 @@ def main() -> int:
             except ValueError:
                 print(f"latest:   generated {gen}, {len(m.get('files', []))} files")
         else:
-            print("latest:   no manifest.json — run `quant-lab run-daily` or `quant-lab pull-data`")
+            print("latest:   no manifest.json — run `quant-lab run-daily`")
         return 0
 
     if args.command == "manifest":

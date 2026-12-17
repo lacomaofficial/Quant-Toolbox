@@ -9,7 +9,7 @@
     A.score_fundamentals(daily=True)           # today's mover set
     A.subsector_heat()                         # heat DataFrame (fetches ~192 tickers)
     A.liquidity_panel()                        # {"regime", "signals", "markdown"}
-    A.pull_data() / A.run_daily()              # see quant_lab.api
+    A.run_daily()                            # regenerate fresh data locally
 
 Every function accepts ``data_dir`` to read/write a specific Data folder;
 default is the resolved DATA_DIR (./Data, $QUANT_DATA_DIR, or checkout).
@@ -20,7 +20,7 @@ from typing import Optional, Union
 
 import pandas as pd
 
-from quant_lab.api import pull_data, run_daily  # re-exported
+from quant_lab.api import run_daily  # re-exported
 from quant_lab.common import DATA_DIR
 
 PathLike = Union[str, Path, None]

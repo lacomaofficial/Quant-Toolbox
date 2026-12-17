@@ -9,15 +9,14 @@ at your data root with ``QUANT_DATA_DIR`` or run from a folder containing
 High-level API (lazy — nothing heavy imports until used):
 
     import quant_lab as q
-    q.pull_data()      # sync shared dataset from GitHub
     q.run_daily()      # regenerate fresh data locally
     q.read_digest()    # condensed latest state as text
-    q.briefing()       # pull_data + read_digest in one call
+    q.briefing()       # condensed latest state as text
 """
 
 __version__ = "0.1.0"
 
-_API_ATTRS = {"pull_data", "run_daily", "read_digest", "briefing",
+_API_ATTRS = {"run_daily", "read_digest", "briefing",
               "data_dir", "latest_dir"}
 _ANALYSIS_ATTRS = {
     "read_latest", "digest_text", "digest_file", "macro_briefing",
